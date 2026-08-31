@@ -1,0 +1,168 @@
+.design {
+  width: min(450px, calc(100vw - 32px));
+  padding: 40px 36px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 24px;
+
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+
+  backdrop-filter: blur(12px);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.design:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 28px 60px rgba(0, 0, 0, 0.12),
+    0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.design h3 {
+  margin-bottom: 8px;
+
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+
+  color: #111827;
+}
+
+.design form {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.design :global(.MuiTextField-root),
+.design :global(.MuiFormControl-root) {
+  margin-bottom: 14px;
+}
+
+.design :global(.MuiButton-root) {
+  min-height: 48px;
+
+  border-radius: 12px;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  text-transform: none;
+
+  box-shadow: none;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.design :global(.MuiButton-root:hover) {
+  transform: translateY(-1px);
+
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.design > :global(.MuiButton-root) {
+  margin-top: 12px;
+  margin-bottom: 18px;
+
+  background: #ffffff;
+  color: #1f2937;
+
+  border: 1px solid #e5e7eb;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.design > :global(.MuiButton-root:hover) {
+  background: #f9fafb;
+}
+
+.design form > :global(.MuiButton-root) {
+  margin-top: 8px;
+}
+
+.design :global(.MuiIconButton-root) {
+  color: #6b7280;
+
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.design :global(.MuiIconButton-root:hover) {
+  color: #111827;
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.design form > :global(.MuiTypography-root) {
+  margin-top: 20px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+}
+
+.design a {
+  color: #2563eb;
+
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.design a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+  .design {
+    width: calc(100vw - 24px);
+    padding: 32px 22px;
+
+    border-radius: 20px;
+  }
+
+  .design h3 {
+    font-size: 36px;
+  }
+}
+
+
+.page {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background:
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(99, 102, 241, 0.12),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(59, 130, 246, 0.12),
+      transparent 30%
+    ),
+    #f8fafc;
+}

@@ -1,0 +1,22 @@
+.container {
+  width: 30%;
+  border-right: 1px solid black;
+  padding-right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 80vh;
+}
+
+.addFieldButton {
+  text-transform: none;
+  justify-content: flex-start;
+  padding-left: 15px;
+}
+
+.clearDraft{
+    color: red;
+    border-color: red;
+    text-transform: none;
+}
+

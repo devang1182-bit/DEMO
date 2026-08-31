@@ -1,0 +1,273 @@
+.design {
+  width: min(480px, calc(100vw - 32px));
+  padding: 38px 40px 32px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f8fafc 100%
+  );
+
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+
+  box-shadow:
+    0 25px 60px rgba(15, 23, 42, 0.1),
+    0 8px 20px rgba(15, 23, 42, 0.05);
+
+  position: relative;
+  overflow: hidden;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.design::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 5px;
+
+  background: linear-gradient(
+    90deg,
+    #6366f1,
+    #8b5cf6,
+    #a855f7
+  );
+}
+
+.design:hover {
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 32px 70px rgba(15, 23, 42, 0.13),
+    0 10px 25px rgba(15, 23, 42, 0.06);
+}
+
+.design h3 {
+  margin: 4px 0 8px;
+
+  font-size: 42px;
+  font-weight: 600;
+
+  letter-spacing: -0.5px;
+
+  color: #111827;
+}
+
+.design > :global(.MuiButton-root) {
+  width: 100%;
+  min-height: 48px;
+
+  margin: 12px 0 20px;
+
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: #1f2937;
+
+  border: 1px solid #dbe1ea;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  text-transform: none;
+
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.design > :global(.MuiButton-root):hover {
+  background: #f8fafc;
+  border-color: #c7d2fe;
+
+  transform: translateY(-1px);
+
+  box-shadow: 0 7px 16px rgba(15, 23, 42, 0.08);
+}
+
+.design form {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.design :global(.MuiTextField-root),
+.design :global(.MuiFormControl-root) {
+  margin-bottom: 14px;
+}
+
+.design :global(.MuiInputLabel-root) {
+  color: #64748b;
+}
+
+.design :global(.MuiInputLabel-root.Mui-focused) {
+  color: #6366f1;
+}
+
+.design :global(.MuiOutlinedInput-root) {
+  border-radius: 10px;
+
+  background-color: #ffffff;
+
+  transition:
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.design :global(.MuiOutlinedInput-root:hover) {
+  background-color: #fafafa;
+}
+
+.design :global(.MuiOutlinedInput-root.Mui-focused) {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.design :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: #d8dee9;
+}
+
+.design
+  :global(.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline) {
+  border-color: #a5b4fc;
+}
+
+.design
+  :global(.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline) {
+  border-color: #6366f1;
+  border-width: 1px;
+}
+
+.design form > :global(.MuiButton-root) {
+  min-height: 49px;
+
+  margin-top: 6px;
+
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #6366f1,
+    #7c3aed
+  );
+
+  font-size: 15px;
+  font-weight: 600;
+
+  text-transform: none;
+
+  box-shadow:
+    0 8px 18px rgba(99, 102, 241, 0.25);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.design form > :global(.MuiButton-root):hover {
+  background: linear-gradient(
+    135deg,
+    #4f46e5,
+    #6d28d9
+  );
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 12px 24px rgba(99, 102, 241, 0.3);
+}
+
+.design :global(.MuiIconButton-root) {
+  color: #64748b;
+
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.design :global(.MuiIconButton-root:hover) {
+  color: #4f46e5;
+
+  background-color: #eef2ff;
+}
+
+.design :global(.MuiFormHelperText-root) {
+  margin-left: 2px;
+}
+
+.design form > :global(.MuiTypography-root) {
+  margin-top: 18px;
+
+  color: #64748b;
+
+  font-size: 14px;
+}
+
+.design a {
+  color: #6366f1;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.design a:hover {
+  color: #4f46e5;
+
+  text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+  .design {
+    width: calc(100vw - 24px);
+
+    padding: 34px 22px 28px;
+
+    border-radius: 18px;
+  }
+
+  .design h3 {
+    font-size: 36px;
+  }
+}
+
+
+.page {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background:
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(99, 102, 241, 0.12),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(59, 130, 246, 0.12),
+      transparent 30%
+    ),
+    #f8fafc;
+}

@@ -1,0 +1,4 @@
+{
+  "watch": ["server.ts"],
+  "ignore": [".next", "node_modules"]
+}

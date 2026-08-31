@@ -1,0 +1,93 @@
+.panel {
+  width: 50%;
+  padding: 24px;
+  background-color: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  min-height: 100vh;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 20px;
+}
+
+.emptyMessage {
+  color: #64748b;
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 40px 20px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 4px;
+  margin-bottom: 30px;
+  padding: 15px;
+}
+
+.label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #757575;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  color: #0f172a;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  background-color: #ffffff;
+}
+
+.textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .panel,
+  .panel * {
+    visibility: visible;
+  }
+
+  .panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  .header {
+    display: none !important;
+  }
+}
