@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
   const body = await request.json();
   const { userId, title, fields } = body;
   try {
-    // const formRef = doc(db, "forms", userId);
-    const formRef = collection(db, "forms");
+    const formRef = doc(db, "forms", userId);
+    // const formRef = collection(db, "forms");
     const cleanFields = fields.map(
       (field: {
         id: any;
@@ -55,8 +55,8 @@ export async function POST(request: NextRequest) {
       updatedAt: serverTimestamp(),
     });
 
-    await addDoc(formRef, payload);
-    // await setDoc(formRef , payload , {merge : true})
+    // await addDoc(formRef, payload);
+    await setDoc(formRef , payload , {merge : true})
 
     return NextResponse.json({
       id: userId,

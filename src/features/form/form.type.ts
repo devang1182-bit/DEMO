@@ -16,9 +16,12 @@ export interface Field {
   options?: FieldOption[];
 }
 
-
+export interface fieldArray {
+  fieldArray : Field[]
+}
 
 export interface FormDocument {
+
   id?: string;
   userId: string;
   title: string;

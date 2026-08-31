@@ -1,11 +1,18 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Field, FieldOption, FieldType } from "@/features/form/form.type";
+import {
+  Field,
+  fieldArray,
+  FieldOption,
+  FieldType,
+} from "@/features/form/form.type";
 import { fetchUserForm } from "./fetch-user-form/fetch-user-form.action";
 import { saveUserForm } from "./save-user-form/save-user-form.action";
+import { FetchAllFormAction } from "./fetch-all-form/fetch-all-form.action";
 
 export type FormStatus = "Draft" | "Saved";
 
 interface FormState {
+  forms: fieldArray[];
   userId: string | null;
   title: string;
   fields: Field[];
@@ -15,8 +22,9 @@ interface FormState {
 }
 
 const initialState: FormState = {
+  forms: [],
   userId: null,
-  title: "My Custom Form",
+  title: "My Form",
   fields: [],
   status: "Draft",
   loading: false,
@@ -53,14 +61,18 @@ const formSlice = createSlice({
       state.status = "Draft";
     },
     deleteField: (state, action: PayloadAction<string>) => {
-      state.fields = (state.fields || []).filter((f) => f.id !== action.payload);
+      state.fields = (state.fields || []).filter(
+        (f) => f.id !== action.payload,
+      );
       state.status = "Draft";
     },
     updateFieldProps: (
       state,
-      action: PayloadAction<{ id: string; updates: Partial<Field> }>
+      action: PayloadAction<{ id: string; updates: Partial<Field> }>,
     ) => {
-      const field = (state.fields || []).find((f) => f.id === action.payload.id);
+      const field = (state.fields || []).find(
+        (f) => f.id === action.payload.id,
+      );
       if (field) {
         Object.assign(field, action.payload.updates);
         state.status = "Draft";
@@ -68,9 +80,11 @@ const formSlice = createSlice({
     },
     addFieldOption: (
       state,
-      action: PayloadAction<{ fieldId: string; option: FieldOption }>
+      action: PayloadAction<{ fieldId: string; option: FieldOption }>,
     ) => {
-      const field = (state.fields || []).find((f) => f.id === action.payload.fieldId);
+      const field = (state.fields || []).find(
+        (f) => f.id === action.payload.fieldId,
+      );
       if (field && (field.type === "select" || field.type === "radio")) {
         field.options = [...(field.options || []), action.payload.option];
         state.status = "Draft";
@@ -78,11 +92,15 @@ const formSlice = createSlice({
     },
     removeFieldOption: (
       state,
-      action: PayloadAction<{ fieldId: string; optionId: string }>
+      action: PayloadAction<{ fieldId: string; optionId: string }>,
     ) => {
-      const field = (state.fields || []).find((f) => f.id === action.payload.fieldId);
+      const field = (state.fields || []).find(
+        (f) => f.id === action.payload.fieldId,
+      );
       if (field && field.options) {
-        field.options = field.options.filter((opt) => opt.id !== action.payload.optionId);
+        field.options = field.options.filter(
+          (opt) => opt.id !== action.payload.optionId,
+        );
         state.status = "Draft";
       }
     },
@@ -92,10 +110,14 @@ const formSlice = createSlice({
         fieldId: string;
         optionId: string;
         updates: Partial<FieldOption>;
-      }>
+      }>,
     ) => {
-      const field = (state.fields || []).find((f) => f.id === action.payload.fieldId);
-      const option = field?.options?.find((opt) => opt.id === action.payload.optionId);
+      const field = (state.fields || []).find(
+        (f) => f.id === action.payload.fieldId,
+      );
+      const option = field?.options?.find(
+        (opt) => opt.id === action.payload.optionId,
+      );
       if (option) {
         Object.assign(option, action.payload.updates);
         state.status = "Draft";
@@ -103,9 +125,11 @@ const formSlice = createSlice({
     },
     reorderFieldOptions: (
       state,
-      action: PayloadAction<{ fieldId: string; options: FieldOption[] }>
+      action: PayloadAction<{ fieldId: string; options: FieldOption[] }>,
     ) => {
-      const field = (state.fields || []).find((f) => f.id === action.payload.fieldId);
+      const field = (state.fields || []).find(
+        (f) => f.id === action.payload.fieldId,
+      );
       if (field) {
         field.options = action.payload.options;
         state.status = "Draft";
@@ -128,7 +152,9 @@ const formSlice = createSlice({
         state.loading = false;
         if (action.payload) {
           state.title = action.payload.title;
-          state.fields = Array.isArray(action.payload.fields) ? action.payload.fields : [];
+          state.fields = Array.isArray(action.payload.fields)
+            ? action.payload.fields
+            : [];
           console.log("state.fields ==> ", state.fields);
           state.status = action.payload.status;
           state.userId = action.payload.userId;
@@ -151,6 +177,19 @@ const formSlice = createSlice({
         state.status = "Saved";
       })
       .addCase(saveUserForm.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(FetchAllFormAction.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(FetchAllFormAction.fulfilled, (state, action) => {
+        state.loading = false;
+        console.log(action.payload);
+        state.forms = action.payload
+      })
+      .addCase(FetchAllFormAction.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       });
