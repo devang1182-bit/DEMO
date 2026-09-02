@@ -1,24 +1,59 @@
 "use client";
 
 import { useState } from "react";
+
 import { useAppSelector } from "@/hooks/selector";
 
 import PreviewHeader from "./preview-header";
 import FormRenderer from "./form-renderer";
 
 const RightPanel = () => {
-  const { title, description, fields, status } = useAppSelector(
-    (state) => state.form,
-  );
+  const {
+    title,
+    description,
+    fields,
+    status,
+  } = useAppSelector((state) => state.form);
 
   const [isPreviewMode, setIsPreviewMode] = useState(false);
 
-  const [formValues, setFormValues] = useState<Record<string, string>>({});
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [formValues, setFormValues] = useState<
+    Record<string, string>
+  >({});
 
-  const isEditable = status === "Draft";
+  const [formErrors, setFormErrors] = useState<
+    Record<string, string>
+  >({});
 
-  const handleValueChange = (fieldId: string, value: string) => {
+  /*
+   * canEdit:
+   * The user can modify the form definition.
+   *
+   * Only Draft forms can be edited.
+   * Preview mode also disables editing.
+   */
+  const canEdit =
+    status === "Draft" && !isPreviewMode;
+
+  /*
+   * isPreview:
+   * The actual form fields are interactive.
+   *
+   * Saved forms are always treated as preview/view mode.
+   */
+  const isPreview =
+    status === "Saved" || isPreviewMode;
+
+  const handleValueChange = (
+    fieldId: string,
+    value: string,
+  ) => {
+    /*
+     * Don't allow changing actual form values
+     * while editing the form definition.
+     */
+    if (!isPreview) return;
+
     setFormValues((prev) => ({
       ...prev,
       [fieldId]: value,
@@ -39,7 +74,8 @@ const RightPanel = () => {
       const value = formValues[field.id];
 
       if (!value?.trim()) {
-        errors[field.id] = `${field.label} is required`;
+        errors[field.id] =
+          `${field.label} is required`;
       }
     });
 
@@ -48,7 +84,9 @@ const RightPanel = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
 
     if (!validateForm()) return;
@@ -64,6 +102,7 @@ const RightPanel = () => {
     <div>
       <PreviewHeader
         isPreviewMode={isPreviewMode}
+        canEdit={status === "Draft"}
         setIsPreviewMode={setIsPreviewMode}
         onPrint={handlePrint}
       />
@@ -72,7 +111,8 @@ const RightPanel = () => {
         title={title}
         description={description}
         fields={fields}
-        isEditable={isEditable && !isPreviewMode}
+        isEditable={canEdit}
+        isPreview={isPreview}
         formValues={formValues}
         formErrors={formErrors}
         onValueChange={handleValueChange}

@@ -11,62 +11,115 @@ import {
 
 import { saveUserForm } from "./save-user-form/save-user-form.action";
 import { fetchAllForms } from "./fetch-all-forms/fetch-all-forms.action";
+import { fetchForm } from "./fetch-single-form/fetch-single-form.action";
 
 const initialState: FormState = {
   forms: [],
+
   currentFormId: null,
+
   userId: null,
+
   title: "",
+
   description: "",
+
   fields: [],
+
   status: "Draft",
+
   loading: false,
+
   error: null,
 };
 
 const formSlice = createSlice({
   name: "form",
+
   initialState,
+
   reducers: {
+    // -----------------------------
+    // Create new form
+    // -----------------------------
+
     createNewForm: (state) => {
       state.currentFormId = null;
+
       state.title = "";
+
       state.description = "";
+
       state.fields = [];
+
       state.status = "Draft";
+
+      state.userId = null;
+
       state.error = null;
     },
 
+    // -----------------------------
+    // Set current form
+    // -----------------------------
+
     setCurrentForm: (state, action: PayloadAction<FormDocument>) => {
       const form = action.payload;
+
       state.currentFormId = form.id;
-      state.title = form.title;
-      state.description = form.description || "";
-      state.fields = Array.isArray(form.fields) ? form.fields : [];
-      state.status = form.status;
+
       state.userId = form.userId;
+
+      state.title = form.title;
+
+      state.description = form.description || "";
+
+      state.fields = Array.isArray(form.fields) ? form.fields : [];
+
+      state.status = form.status;
+
       state.error = null;
     },
+
+    // -----------------------------
+    // Form title
+    // -----------------------------
 
     setTitle: (state, action: PayloadAction<string>) => {
       if (state.status === "Saved") {
         return;
       }
+
       state.title = action.payload;
+
       state.status = "Draft";
     },
+
+    // -----------------------------
+    // Form description
+    // -----------------------------
 
     setDescription: (state, action: PayloadAction<string>) => {
       if (state.status === "Saved") {
         return;
       }
+
       state.description = action.payload;
+
       state.status = "Draft";
     },
+
+    // -----------------------------
+    // Form status
+    // -----------------------------
 
     setStatus: (state, action: PayloadAction<FormStatus>) => {
       state.status = action.payload;
     },
+
+    // -----------------------------
+    // Add field
+    // -----------------------------
 
     addField: (state, action: PayloadAction<FieldType>) => {
       if (state.status === "Saved") {
@@ -74,13 +127,20 @@ const formSlice = createSlice({
       }
 
       const type = action.payload;
+
       const newField: Field = {
         id: crypto.randomUUID(),
+
         type,
+
         label: `New ${type.toUpperCase()} Field`,
+
         placeholder: "",
+
         required: false,
+
         defaultValue: "",
+
         options: type === "select" || type === "radio" ? [] : undefined,
       };
 
@@ -93,6 +153,10 @@ const formSlice = createSlice({
       state.status = "Draft";
     },
 
+    // -----------------------------
+    // Delete field
+    // -----------------------------
+
     deleteField: (state, action: PayloadAction<string>) => {
       if (state.status === "Saved") {
         return;
@@ -104,6 +168,10 @@ const formSlice = createSlice({
 
       state.status = "Draft";
     },
+
+    // -----------------------------
+    // Update field
+    // -----------------------------
 
     updateFieldProps: (
       state,
@@ -127,6 +195,10 @@ const formSlice = createSlice({
       }
     },
 
+    // -----------------------------
+    // Add option
+    // -----------------------------
+
     addFieldOption: (
       state,
       action: PayloadAction<{
@@ -148,6 +220,10 @@ const formSlice = createSlice({
         state.status = "Draft";
       }
     },
+
+    // -----------------------------
+    // Remove option
+    // -----------------------------
 
     removeFieldOption: (
       state,
@@ -172,6 +248,10 @@ const formSlice = createSlice({
         state.status = "Draft";
       }
     },
+
+    // -----------------------------
+    // Update option
+    // -----------------------------
 
     updateFieldOption: (
       state,
@@ -200,6 +280,10 @@ const formSlice = createSlice({
       }
     },
 
+    // -----------------------------
+    // Reorder options
+    // -----------------------------
+
     reorderFieldOptions: (
       state,
       action: PayloadAction<{
@@ -222,6 +306,10 @@ const formSlice = createSlice({
       }
     },
 
+    // -----------------------------
+    // Clear current form
+    // -----------------------------
+
     clearForm: (state) => {
       state.currentFormId = null;
 
@@ -241,6 +329,11 @@ const formSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
+
+      // =================================
+      // FETCH ALL FORMS
+      // =================================
+
       .addCase(fetchAllForms.pending, (state) => {
         state.loading = true;
 
@@ -261,6 +354,58 @@ const formSlice = createSlice({
         state.error = action.payload ?? "Failed to fetch forms";
       })
 
+      // =================================
+      // FETCH SINGLE FORM
+      // =================================
+
+      .addCase(fetchForm.pending, (state) => {
+        state.loading = true;
+
+        state.error = null;
+      })
+
+      .addCase(fetchForm.fulfilled, (state, action) => {
+        state.loading = false;
+
+        const form = action.payload;
+
+        // Current form
+        state.currentFormId = form.id;
+
+        state.userId = form.userId;
+
+        state.title = form.title;
+
+        state.description = form.description || "";
+
+        state.fields = Array.isArray(form.fields) ? form.fields : [];
+
+        state.status = form.status;
+
+        state.error = null;
+
+        // Also keep forms[] up to date
+        const existingIndex = state.forms.findIndex(
+          (item) => item.id === form.id,
+        );
+
+        if (existingIndex !== -1) {
+          state.forms[existingIndex] = form;
+        } else {
+          state.forms.push(form);
+        }
+      })
+
+      .addCase(fetchForm.rejected, (state, action) => {
+        state.loading = false;
+
+        state.error = action.payload ?? "Failed to fetch form";
+      })
+
+      // =================================
+      // SAVE FORM
+      // =================================
+
       .addCase(saveUserForm.pending, (state) => {
         state.loading = true;
 
@@ -272,6 +417,7 @@ const formSlice = createSlice({
 
         const savedForm = action.payload;
 
+        // Update current form
         state.currentFormId = savedForm.id;
 
         state.userId = savedForm.userId;
@@ -284,6 +430,7 @@ const formSlice = createSlice({
 
         state.status = savedForm.status;
 
+        // Update forms list
         const existingIndex = state.forms.findIndex(
           (form) => form.id === savedForm.id,
         );
@@ -293,6 +440,8 @@ const formSlice = createSlice({
         } else {
           state.forms.push(savedForm);
         }
+
+        state.error = null;
       })
 
       .addCase(saveUserForm.rejected, (state, action) => {

@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-
 import { Box, Button, CircularProgress } from "@mui/material";
 
 import LeftPanel from "../left-panel";
@@ -10,13 +8,11 @@ import RightPanel from "../right-panel";
 import { useAppDispatch } from "@/hooks/dispatch";
 import { useAppSelector } from "@/hooks/selector";
 
-import { clearForm } from "@/features/form/form.slice";
 import { saveUserForm } from "@/features/form/save-user-form/save-user-form.action";
 
 import { currentUserSelector } from "@/features/users/user.slice";
 
 import styles from "./style.module.css";
-import { fetchAllForms } from "@/features/form/fetch-all-forms/fetch-all-forms.action";
 
 export default function FormBuilder() {
   const dispatch = useAppDispatch();
@@ -33,14 +29,6 @@ export default function FormBuilder() {
   } = useAppSelector((state) => state.form);
 
   const userId = currentUser?.uid;
-
-  useEffect(() => {
-    if (userId) {
-      dispatch(fetchAllForms(userId));
-    } else {
-      dispatch(clearForm());
-    }
-  }, [userId, dispatch]);
 
   const handleSaveForm = async () => {
     if (!userId) {
@@ -81,13 +69,19 @@ export default function FormBuilder() {
   };
 
   const handleClearDraft = () => {
-    dispatch(clearForm());
+    // Start a completely new form
+    // The parent/page can also handle this if preferred.
+    dispatch({
+      type: "form/clearForm",
+    });
   };
 
   const isSaved = status === "Saved";
 
   return (
     <Box className={styles.container}>
+      {/* Top bar */}
+
       <Box className={styles.underBar}>
         <Box
           style={{
@@ -98,6 +92,8 @@ export default function FormBuilder() {
             justifyContent: "flex-end",
           }}
         >
+          {/* Status */}
+
           <span
             style={{
               padding: "4px 12px",
@@ -124,6 +120,8 @@ export default function FormBuilder() {
             Status: {status}
           </span>
 
+          {/* Save Draft */}
+
           <Button
             variant="contained"
             color="success"
@@ -143,6 +141,8 @@ export default function FormBuilder() {
           </Button>
         </Box>
       </Box>
+
+      {/* Builder */}
 
       <Box
         style={{

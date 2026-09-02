@@ -1,15 +1,20 @@
 import { Dispatch, SetStateAction } from "react";
+
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 
 interface PreviewHeaderProps {
   isPreviewMode: boolean;
-  setIsPreviewMode: Dispatch<SetStateAction<boolean>>;
+  canEdit: boolean;
+  setIsPreviewMode: Dispatch<
+    SetStateAction<boolean>
+  >;
   onPrint: () => void;
 }
 
 const PreviewHeader = ({
   isPreviewMode,
+  canEdit,
   setIsPreviewMode,
   onPrint,
 }: PreviewHeaderProps) => {
@@ -18,18 +23,34 @@ const PreviewHeader = ({
       direction="row"
       spacing={2}
       sx={{
-        mb: 2,
+        mb: 3,
         justifyContent: "flex-end",
+        alignItems: "center",
       }}
     >
+      {canEdit && (
+        <Button
+          variant={
+            isPreviewMode
+              ? "outlined"
+              : "contained"
+          }
+          onClick={() =>
+            setIsPreviewMode(
+              (prev) => !prev,
+            )
+          }
+        >
+          {isPreviewMode
+            ? "Edit"
+            : "Preview"}
+        </Button>
+      )}
+
       <Button
         variant="outlined"
-        onClick={() => setIsPreviewMode((prev) => !prev)}
+        onClick={onPrint}
       >
-        {isPreviewMode ? "Edit" : "Preview"}
-      </Button>
-
-      <Button variant="outlined" onClick={onPrint}>
         Print / PDF
       </Button>
     </Stack>
