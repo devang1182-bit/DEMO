@@ -1,19 +1,31 @@
 import axios from "axios";
-import { Field } from "../form.type";
+
+import { Field, FormDocument, FormStatus } from "../form.type";
+
+interface SaveFormPayload {
+  userId: string;
+  formId?: string;
+  title: string;
+  description?: string;
+  fields: Field[];
+  status: FormStatus;
+}
 
 const SaveFormService = async ({
   userId,
+  formId,
   title,
+  description,
   fields,
-}: {
-  userId: string;
-  title: string;
-  fields: Field[];
-}) => {
-  const response = await axios.post(`/api/post-form`, {
+  status,
+}: SaveFormPayload): Promise<FormDocument> => {
+  const response = await axios.post("/api/post-form", {
     userId,
+    formId,
     title,
+    description,
     fields,
+    status,
   });
 
   return response.data;

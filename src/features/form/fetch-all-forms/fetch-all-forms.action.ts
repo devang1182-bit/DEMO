@@ -1,18 +1,29 @@
-
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { FormDocument } from "../form.type";
-import FetchFormService from "./fetch-user-form.service";
 import axios from "axios";
 
-export const fetchUserForm = createAsyncThunk<FormDocument | null, string>(
-  "form/fetchUserForm",
+import { FormDocument } from "../form.type";
+import FetchAllFormService from "./fetch-all-forms.service";
+
+export const fetchAllForms = createAsyncThunk<
+  FormDocument[],
+  string,
+  {
+    rejectValue: string;
+  }
+>(
+  "form/fetchAllForms",
+
   async (userId, thunkAPI) => {
     try {
-      const data = await FetchFormService(userId);
+      const data = await FetchAllFormService(userId);
+
       return data;
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
-        const errorMessage = error.response?.data?.message || error.message;
+        const errorMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message;
 
         return thunkAPI.rejectWithValue(errorMessage);
       }
@@ -20,8 +31,6 @@ export const fetchUserForm = createAsyncThunk<FormDocument | null, string>(
       if (error instanceof Error) {
         return thunkAPI.rejectWithValue(error.message);
       }
-
-      console.error("An unexpected error occurred");
 
       return thunkAPI.rejectWithValue("Something went wrong");
     }

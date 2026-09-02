@@ -1,4 +1,12 @@
-export type FieldType = "text" | "number" | "textarea" | "select" | "radio" | "email";
+export type FieldType =
+  | "text"
+  | "number"
+  | "textarea"
+  | "select"
+  | "radio"
+  | "email"
+  | "date"
+  | "checkbox";
 
 export interface FieldOption {
   id: string;
@@ -16,16 +24,27 @@ export interface Field {
   options?: FieldOption[];
 }
 
-export interface fieldArray {
-  fieldArray : Field[]
-}
+export type FormStatus = "Draft" | "Saved";
 
 export interface FormDocument {
-  id?: string;
+  id: string;
   userId: string;
   title: string;
+  description?: string;
   fields: Field[];
-  status: "Draft" | "Saved";
+  status: FormStatus;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface FormState {
+  forms: FormDocument[];
+  currentFormId: string | null;
+  userId: string | null;
+  title: string;
+  description: string;
+  fields: Field[];
+  status: FormStatus;
+  loading: boolean;
+  error: string | null;
 }

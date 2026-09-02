@@ -1,30 +1,23 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+
 import {
   Field,
-  fieldArray,
   FieldOption,
   FieldType,
+  FormDocument,
+  FormState,
+  FormStatus,
 } from "@/features/form/form.type";
-import { fetchUserForm } from "./fetch-user-form/fetch-user-form.action";
+
 import { saveUserForm } from "./save-user-form/save-user-form.action";
-import { FetchAllFormAction } from "./fetch-all-form/fetch-all-form.action";
-
-export type FormStatus = "Draft" | "Saved";
-
-interface FormState {
-  forms: fieldArray[];
-  userId: string | null;
-  title: string;
-  fields: Field[];
-  status: FormStatus;
-  loading: boolean;
-  error: string | null;
-}
+import { fetchAllForms } from "./fetch-all-forms/fetch-all-forms.action";
 
 const initialState: FormState = {
   forms: [],
+  currentFormId: null,
   userId: null,
-  title: "My Form",
+  title: "",
+  description: "",
   fields: [],
   status: "Draft",
   loading: false,
@@ -35,14 +28,51 @@ const formSlice = createSlice({
   name: "form",
   initialState,
   reducers: {
+    createNewForm: (state) => {
+      state.currentFormId = null;
+      state.title = "";
+      state.description = "";
+      state.fields = [];
+      state.status = "Draft";
+      state.error = null;
+    },
+
+    setCurrentForm: (state, action: PayloadAction<FormDocument>) => {
+      const form = action.payload;
+      state.currentFormId = form.id;
+      state.title = form.title;
+      state.description = form.description || "";
+      state.fields = Array.isArray(form.fields) ? form.fields : [];
+      state.status = form.status;
+      state.userId = form.userId;
+      state.error = null;
+    },
+
     setTitle: (state, action: PayloadAction<string>) => {
+      if (state.status === "Saved") {
+        return;
+      }
       state.title = action.payload;
       state.status = "Draft";
     },
+
+    setDescription: (state, action: PayloadAction<string>) => {
+      if (state.status === "Saved") {
+        return;
+      }
+      state.description = action.payload;
+      state.status = "Draft";
+    },
+
     setStatus: (state, action: PayloadAction<FormStatus>) => {
       state.status = action.payload;
     },
+
     addField: (state, action: PayloadAction<FieldType>) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       const type = action.payload;
       const newField: Field = {
         id: crypto.randomUUID(),
@@ -57,53 +87,92 @@ const formSlice = createSlice({
       if (!Array.isArray(state.fields)) {
         state.fields = [];
       }
+
       state.fields.push(newField);
+
       state.status = "Draft";
     },
+
     deleteField: (state, action: PayloadAction<string>) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       state.fields = (state.fields || []).filter(
-        (f) => f.id !== action.payload,
+        (field) => field.id !== action.payload,
       );
+
       state.status = "Draft";
     },
+
     updateFieldProps: (
       state,
-      action: PayloadAction<{ id: string; updates: Partial<Field> }>,
+      action: PayloadAction<{
+        id: string;
+        updates: Partial<Field>;
+      }>,
     ) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       const field = (state.fields || []).find(
-        (f) => f.id === action.payload.id,
+        (field) => field.id === action.payload.id,
       );
+
       if (field) {
         Object.assign(field, action.payload.updates);
+
         state.status = "Draft";
       }
     },
+
     addFieldOption: (
       state,
-      action: PayloadAction<{ fieldId: string; option: FieldOption }>,
+      action: PayloadAction<{
+        fieldId: string;
+        option: FieldOption;
+      }>,
     ) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       const field = (state.fields || []).find(
-        (f) => f.id === action.payload.fieldId,
+        (field) => field.id === action.payload.fieldId,
       );
+
       if (field && (field.type === "select" || field.type === "radio")) {
         field.options = [...(field.options || []), action.payload.option];
+
         state.status = "Draft";
       }
     },
+
     removeFieldOption: (
       state,
-      action: PayloadAction<{ fieldId: string; optionId: string }>,
+      action: PayloadAction<{
+        fieldId: string;
+        optionId: string;
+      }>,
     ) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       const field = (state.fields || []).find(
-        (f) => f.id === action.payload.fieldId,
+        (field) => field.id === action.payload.fieldId,
       );
-      if (field && field.options) {
+
+      if (field?.options) {
         field.options = field.options.filter(
-          (opt) => opt.id !== action.payload.optionId,
+          (option) => option.id !== action.payload.optionId,
         );
+
         state.status = "Draft";
       }
     },
+
     updateFieldOption: (
       state,
       action: PayloadAction<{
@@ -112,92 +181,133 @@ const formSlice = createSlice({
         updates: Partial<FieldOption>;
       }>,
     ) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       const field = (state.fields || []).find(
-        (f) => f.id === action.payload.fieldId,
+        (field) => field.id === action.payload.fieldId,
       );
+
       const option = field?.options?.find(
-        (opt) => opt.id === action.payload.optionId,
+        (option) => option.id === action.payload.optionId,
       );
+
       if (option) {
         Object.assign(option, action.payload.updates);
+
         state.status = "Draft";
       }
     },
+
     reorderFieldOptions: (
       state,
-      action: PayloadAction<{ fieldId: string; options: FieldOption[] }>,
+      action: PayloadAction<{
+        fieldId: string;
+        options: FieldOption[];
+      }>,
     ) => {
+      if (state.status === "Saved") {
+        return;
+      }
+
       const field = (state.fields || []).find(
-        (f) => f.id === action.payload.fieldId,
+        (field) => field.id === action.payload.fieldId,
       );
+
       if (field) {
         field.options = action.payload.options;
+
         state.status = "Draft";
       }
     },
+
     clearForm: (state) => {
+      state.currentFormId = null;
+
       state.fields = [];
+
       state.title = "";
+
+      state.description = "";
+
       state.status = "Draft";
+
       state.userId = null;
+
+      state.error = null;
     },
   },
+
   extraReducers: (builder) => {
     builder
-      .addCase(fetchUserForm.pending, (state) => {
+      .addCase(fetchAllForms.pending, (state) => {
         state.loading = true;
+
         state.error = null;
       })
-      .addCase(fetchUserForm.fulfilled, (state, action) => {
+
+      .addCase(fetchAllForms.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload) {
-          state.title = action.payload.title;
-          state.fields = Array.isArray(action.payload.fields)
-            ? action.payload.fields
-            : [];
-          console.log("state.fields ==> ", state.fields);
-          state.status = action.payload.status;
-          state.userId = action.payload.userId;
-        } else {
-          state.title = "My Form";
-          state.fields = [];
-          state.status = "Draft";
-        }
+
+        state.forms = action.payload;
+
+        state.error = null;
       })
-      .addCase(fetchUserForm.rejected, (state, action) => {
+
+      .addCase(fetchAllForms.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload as string;
+
+        state.error = action.payload ?? "Failed to fetch forms";
       })
+
       .addCase(saveUserForm.pending, (state) => {
         state.loading = true;
+
         state.error = null;
       })
+
       .addCase(saveUserForm.fulfilled, (state, action) => {
         state.loading = false;
-        state.status = "Saved";
+
+        const savedForm = action.payload;
+
+        state.currentFormId = savedForm.id;
+
+        state.userId = savedForm.userId;
+
+        state.title = savedForm.title;
+
+        state.description = savedForm.description || "";
+
+        state.fields = savedForm.fields || [];
+
+        state.status = savedForm.status;
+
+        const existingIndex = state.forms.findIndex(
+          (form) => form.id === savedForm.id,
+        );
+
+        if (existingIndex !== -1) {
+          state.forms[existingIndex] = savedForm;
+        } else {
+          state.forms.push(savedForm);
+        }
       })
+
       .addCase(saveUserForm.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload as string;
-      })
-      .addCase(FetchAllFormAction.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(FetchAllFormAction.fulfilled, (state, action) => {
-        state.loading = false;
-        console.log(action.payload);
-        state.forms = action.payload
-      })
-      .addCase(FetchAllFormAction.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
+
+        state.error = action.payload ?? "Failed to save form";
       });
   },
 });
 
 export const {
+  createNewForm,
+  setCurrentForm,
   setTitle,
+  setDescription,
   setStatus,
   addField,
   deleteField,
